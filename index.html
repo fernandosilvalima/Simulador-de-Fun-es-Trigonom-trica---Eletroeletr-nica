@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osciloscópio Didático - SESI 192 / SENAI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a1a; color: #00ff00; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #262626; padding: 30px; border-radius: 15px; border: 2px solid #444; box-shadow: 0 0 20px rgba(0,255,0,0.1); }
+        h1 { text-align: center; color: #00ff00; text-transform: uppercase; font-size: 1.5em; letter-spacing: 2px; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; background: #333; padding: 20px; border-radius: 10px; }
+        .control-group { display: flex; flex-direction: column; align-items: center; }
+        label { margin-bottom: 10px; font-weight: bold; font-size: 0.9em; }
+        input[type=range] { width: 100%; cursor: pointer; accent-color: #00ff00; }
+        .display-value { font-family: 'Courier New', monospace; font-size: 1.2em; margin-top: 5px; }
+        .screen { background: #000; border: 3px solid #555; border-radius: 5px; padding: 10px; position: relative; }
+        canvas { width: 100% !important; height: 350px !important; }
+        .info-box { margin-top: 20px; padding: 15px; border: 1px solid #00ff00; border-radius: 5px; font-size: 0.85em; color: #88ff88; }
+        .footer { text-align: center; margin-top: 20px; font-size: 0.7em; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Osciloscópio: Análise de Corrente Alternada (CA)</h1>
+    
+    <div class="screen">
+        <canvas id="oscChart"></canvas>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>AMPLITUDE (Voltagem de Pico - Vp)</label>
+            <input type="range" id="ampRange" min="10" max="170" value="127" oninput="updateOsc()">
+            <div class="display-value"><span id="ampVal">127</span> V</div>
+        </div>
+        <div class="control-group">
+            <label>FREQUÊNCIA (Hertz - Hz)</label>
+            <input type="range" id="freqRange" min="10" max="120" value="60" oninput="updateOsc()">
+            <div class="display-value"><span id="freqVal">60</span> Hz</div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <strong>Conexão Eletroeletrônica:</strong><br>
+        A função gerada é: \( V(t) = V_p \cdot \sin(2\pi \cdot f \cdot t) \).<br>
+        - <strong>Amplitude:</strong> Representa a tensão máxima. No Brasil, o pico de uma rede 127V (RMS) é aproximadamente 179V.<br>
+        - <strong>Frequência:</strong> A rede brasileira opera em 60Hz, o que significa que a onda se repete 60 vezes por segundo.
+    </div>
+
+    <div class="footer">Desenvolvido para SESI 192 ALUMÍNIO - Disciplina: STEAM / Eletroeletrônica</div>
+</div>
+
+<script>
+    let chart;
+    
+    function initChart() {
+        const ctx = document.getElementById('oscChart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Tensão (V)',
+                    data: [],
+                    borderColor: '#00ff00',
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                animation: false, // Necessário para simular tempo real suave
+                scales: {
+                    x: {
+                        display: true,
+                        grid: { color: '#333' },
+                        title: { display: true, text: 'Tempo (ms)', color: '#00ff00' },
+                        ticks: { display: false }
+                    },
+                    y: {
+                        min: -200,
+                        max: 200,
+                        grid: { color: '#333' },
+                        title: { display: true, text: 'Voltagem (V)', color: '#00ff00' },
+                        ticks: { color: '#00ff00' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        updateOsc();
+    }
+
+    function updateOsc() {
+        const amp = document.getElementById('ampRange').value;
+        const freq = document.getElementById('freqRange').value;
+        
+        document.getElementById('ampVal').innerText = amp;
+        document.getElementById('freqVal').innerText = freq;
+
+        const pontos = [];
+        const labels = [];
+        
+        // Simulação de uma janela de tempo de 50ms (0.05s)
+        for (let t = 0; t <= 0.05; t += 0.0005) {
+            // Função CA: V = Vp * sin(2 * PI * f * t)
+            const v = amp * Math.sin(2 * Math.PI * freq * t);
+            pontos.push(v);
+            labels.push(t);
+        }
+
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = pontos;
+        chart.update();
+    }
+
+    window.onload = initChart;
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
